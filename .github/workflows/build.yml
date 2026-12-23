@@ -1,0 +1,27 @@
+name: Build unsigned IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          xcodebuild -project FRSlang.xcodeproj -scheme FRSlangHost -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            GEMINI_API_KEY="$GEMINI_API_KEY" build
+      - name: Package
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/FRSlangHost.app Payload/
+          zip -qry FRSlang.ipa Payload
+      - uses: actions/upload-artifact@v6
+        with:
+          name: FRSlang
+          path: FRSlang.ipa
+          if-no-files-found: error
