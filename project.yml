@@ -1,0 +1,41 @@
+name: FRSlang
+options:
+  deploymentTarget: { iOS: "16.0" }
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    GEMINI_API_KEY: ""
+targets:
+  FRSlangHost:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: com.example.frslang, TARGETED_DEVICE_FAMILY: "1" }
+    info:
+      path: Host/Info.plist
+      properties:
+        CFBundleDisplayName: FR Slang
+        UILaunchScreen: {}
+    dependencies:
+      - target: FRSlangKeyboard
+    scheme: {}
+  FRSlangKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [Keyboard]
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: com.example.frslang.keyboard }
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: FR Slang
+        GeminiAPIKey: $(GEMINI_API_KEY)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            RequestsOpenAccess: true
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: en-US
